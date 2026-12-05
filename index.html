@@ -195,12 +195,17 @@ function saveSettings(){state.waterInterval=Number(waterInterval.value);persist(
 // Os controles de água e suplementos usam onclick diretamente nos botões.
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")}));
 weekday.innerHTML=Object.keys(weekly).map(x=>`<option>${x}</option>`).join("");weekday.value=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][new Date().getDay()];
-function showApp(user){authUser=user;authScreen.classList.add("hidden");app.classList.remove("hidden");userLabel.textContent="Sessão: "+(user.displayName||user.email||"autenticada");loadState();goalDefault();renderGoals();renderToday();renderWeek();renderWorkout();renderHistory();historyDate.value=dateKey();renderDailyHistory();renderDailyHistoryList();renderDailyCharts();waterInterval.value=state.waterInterval||90}
+function refreshDailyDisplays(reload=true){if(reload)loadState();if(!authUser)return;renderDailyCounters();renderNutritionInputs();renderDailyHistory();renderDailyHistoryList();renderDailyCharts()}
+function showApp(user){authUser=user;authScreen.classList.add("hidden");app.classList.remove("hidden");userLabel.textContent="Sessão: "+(user.displayName||user.email||"autenticada");loadState();goalDefault();renderGoals();renderToday();renderWeek();renderWorkout();renderHistory();historyDate.value=dateKey();refreshDailyDisplays(false);waterInterval.value=state.waterInterval||90}
 function firebaseReady(){return window.FIT_FIREBASE_CONFIG&&window.FIT_FIREBASE_CONFIG.apiKey&&window.FIT_FIREBASE_CONFIG.apiKey!=="COLE_SUA_API_KEY"}
 async function login(){authError.textContent="";if(!firebaseReady()){authSetup.classList.remove("hidden");authError.textContent="Autenticação não configurada. Consulte CONFIGURAR-FIREBASE.txt.";return}try{if(!firebase.apps.length)firebase.initializeApp(window.FIT_FIREBASE_CONFIG);let u=username.value.trim();let email=u.includes("@")?u:(u+"@fit-eduardo.app");let result=await firebase.auth().signInWithEmailAndPassword(email,password.value);showApp(result.user)}catch(e){authError.textContent="Não foi possível entrar. Confira usuário/senha e a configuração do Firebase."}}
 async function logout(){if(window.firebase&&firebase.apps.length)await firebase.auth().signOut();app.classList.add("hidden");authScreen.classList.remove("hidden");password.value=""}
 function initAuth(){if(!firebaseReady()){authSetup.classList.remove("hidden");return}try{if(!firebase.apps.length)firebase.initializeApp(window.FIT_FIREBASE_CONFIG);firebase.auth().onAuthStateChanged(u=>{if(u)showApp(u)})}catch(e){authSetup.classList.remove("hidden")}}
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+// Recarrega os registros persistidos sempre que o PWA volta ao primeiro plano.
+window.addEventListener("pageshow",()=>{if(authUser&& !app.classList.contains("hidden"))refreshDailyDisplays(true)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&authUser&&!app.classList.contains("hidden"))refreshDailyDisplays(true)});
+window.addEventListener("focus",()=>{if(authUser&&!app.classList.contains("hidden"))refreshDailyDisplays(true)});
 
 // Eventos diretos: cada controle chama sua função e atualiza somente os displays relacionados.
 document.getElementById("addWater250").addEventListener("click",()=>addWater(250));
