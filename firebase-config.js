@@ -1,8 +1,7 @@
-// Preencha com a configuração do seu app Web no Firebase Console.
-// Este arquivo contém identificadores públicos do app; NUNCA coloque senhas ou chaves privadas aqui.
+// Configuração do Firebase - Fit Eduardo
 window.FIT_FIREBASE_CONFIG = {
-  apiKey: "COLE_SUA_API_KEY",
-  authDomain: "SEU-PROJETO.firebaseapp.com",
-  projectId: "SEU-PROJETO",
-  appId: "SEU_APP_ID"
+  apiKey: "AIzaSyCPAdo6Gizu1rwsCDyxYteHzD2J_FMnn3Q",
+  authDomain: "fit-eduardo.firebaseapp.com",
+  projectId: "fit-eduardo",
+  appId: "1:929554726159:web:f0530e5bfd7ba7d826527a"
 };
