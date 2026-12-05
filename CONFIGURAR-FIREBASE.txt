@@ -1,18 +1,32 @@
-FIT EDUARDO V2 — PUBLICAÇÃO E LOGIN SEGURO
+FIT ASSISTANT — LOGIN E SINCRONIZAÇÃO EM NUVEM
 
-O login desta versão usa Firebase Authentication (e-mail/senha). O nome de usuário digitado no app é convertido internamente para usuario@fit-eduardo.app. Portanto, crie no Firebase um usuário com esse endereço e defina uma senha nova, que não tenha sido compartilhada em mensagens.
+O aplicativo usa Firebase Authentication para login e Cloud Firestore para sincronizar os dados individuais de cada usuário entre dispositivos.
 
-1) Acesse https://console.firebase.google.com/ e crie um projeto (pode ser no plano gratuito).
-2) Em Authentication > Get started > Sign-in method, habilite Email/Password.
-3) Em Authentication > Users, clique em Add user e crie: eduardofz93@fit-eduardo.app. Defina ali uma senha nova e forte. Não use senha que já tenha sido exposta.
-4) Em Project settings > General > Your apps, adicione um app Web (ícone </>) e copie a configuração do SDK.
-5) Abra firebase-config.js e substitua os valores de exemplo por apiKey, authDomain, projectId e appId fornecidos pelo Firebase. Esses identificadores são configuração pública do cliente; nunca coloque senha ou chave privada nesse arquivo.
-6) Em Authentication > Settings > Authorized domains, confirme que eduardofz93.github.io está autorizado (adicione se necessário).
-7) Envie TODOS os arquivos desta pasta para a raiz do repositório GitHub, substituindo os arquivos antigos. Inclua firebase-config.js, os dois PNGs e icon.svg.
-8) Aguarde a publicação do GitHub Pages, abra o site e entre com login eduardofz93 e a senha nova criada no Firebase.
+CONFIGURAÇÃO NECESSÁRIA NO FIREBASE (uma única vez)
 
-IMPORTANTE SOBRE PRIVACIDADE:
-- O Firebase protege a autenticação, mas os registros de alimentação, água, treinos e medidas desta versão continuam armazenados no armazenamento local do navegador/aparelho. O login não sincroniza esses dados entre aparelhos.
-- O repositório GitHub Pages continua público. Não coloque senhas no código, no GitHub ou no arquivo de configuração.
-- A versão PWA pode exigir atualizar/limpar o cache do site após publicação. O service worker desta versão usa cache v2.
-- Para produção com dados sincronizados, será necessário adicionar banco de dados e regras de acesso (por exemplo, Firestore) em uma etapa posterior.
+1) Acesse https://console.firebase.google.com/ e abra o projeto "fit-eduardo".
+2) Em Authentication > Sign-in method, habilite "Email/Password".
+3) Em Authentication > Settings > Authorized domains, confirme que "eduardofz93.github.io" está autorizado.
+4) No menu Build > Firestore Database, clique em "Create database". Selecione modo de produção e escolha uma região próxima do Brasil (por exemplo, southamerica-east1, se disponível).
+5) Na aba Rules do Firestore, publique integralmente o conteúdo do arquivo "firestore.rules" que está na raiz deste repositório. As regras permitem que cada usuário leia e grave somente o próprio caminho users/{uid}/appData; nenhum usuário pode acessar os dados de outro.
+6) Não habilite acesso público ao Firestore e não substitua as regras por "allow read, write: if true".
+
+CONTAS
+
+- A conta atual do Eduardo continua entrando com o login já utilizado (eduardofz93, convertido internamente para eduardofz93@fit-eduardo.app) e a senha que já possui.
+- Para a Bruna: abra o aplicativo, informe brualbiero@gmail.com no campo de e-mail, escolha uma senha pessoal com pelo menos 6 caracteres e toque em "Criar nova conta". A própria Bruna deve definir e guardar a senha; não compartilhe senhas pelo chat.
+- A conta nova começa com dados próprios, sem copiar os registros do Eduardo.
+- No primeiro acesso do Eduardo após ativar o Firestore, os registros antigos existentes neste aparelho serão migrados para a nuvem. Faça esse primeiro login no aparelho que contém o histórico atual, com internet ativa.
+
+SINCRONIZAÇÃO E PRIVACIDADE
+
+- Os registros são separados pelo UID autenticado: água, alimentação, suplementação, treinos, histórico, metas, notificações e configurações.
+- Ao entrar em outro celular ou navegador com a mesma conta, o aplicativo carrega os dados daquela conta da nuvem. Alterações são sincronizadas automaticamente.
+- A sincronização depende de internet e das regras do Firestore publicadas corretamente. Sem isso, o aplicativo informa que a nuvem está indisponível e mantém o cache local.
+- O arquivo firebase-config.js contém identificadores públicos do aplicativo; nunca coloque senhas, chaves privadas ou credenciais administrativas nele.
+- O GitHub Pages hospeda o código público, mas os dados pessoais ficam protegidos pelas regras do Firestore.
+
+PUBLICAÇÃO
+
+O site é: https://eduardofz93.github.io/Fit-Eduardo/
+Após a publicação, feche e reabra o PWA ou atualize a página para carregar a versão nova. O cache do service worker foi atualizado para v22.
