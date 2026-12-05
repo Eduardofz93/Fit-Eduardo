@@ -135,15 +135,26 @@ function renderToday(){
  const list=todayMeals(),done=state.done?.[dateKey()]||{};
  dailyMeals.innerHTML=list.map((m,i)=>`<div class="meal ${done[i]?'done':''}"><input type="checkbox" ${done[i]?'checked':''} onchange="toggleMeal(${i},this.checked)"><div><div class="row"><h3>${m.name}</h3><span class="time">${m.time}</span></div><div class="food">${m.foods.map(f=>"• "+f).join("<br>")}</div></div><span class="tag">${done[i]?'Feito':'Pendente'}</span></div>`).join("");
  let count=Object.values(done).filter(Boolean).length;completion.textContent=count+"/"+list.length+" concluídas";bar.style.width=(count/list.length*100)+"%";
- document.getElementById("waterCount").textContent=(state.water?.[dateKey()]||0)+" ml";document.getElementById("waterBar").style.width=Math.min(100,(state.water?.[dateKey()]||0)/2500*100)+"%";
- document.getElementById("wheyCount").textContent=(state.wheyProtein?.[dateKey()]||0)+" g";document.getElementById("creatineCount").textContent=(state.creatineGrams?.[dateKey()]||0)+" g";
+ renderDailyCounters();
 }
 function toggleMeal(i,v){state.done=state.done||{};state.done[dateKey()]=state.done[dateKey()]||{};state.done[dateKey()][i]=v;persist();renderToday()}
-function addWater(n){state.water=state.water||{};const k=dateKey();state.water[k]=(Number(state.water[k])||0)+n;persist();renderToday()}
-function resetWater(){state.water=state.water||{};state.water[dateKey()]=0;persist();renderToday()}
-function addWhey(n){state.wheyProtein=state.wheyProtein||{};const k=dateKey();state.wheyProtein[k]=(Number(state.wheyProtein[k])||0)+n;persist();renderToday()}
-function addCreatine(n){state.creatineGrams=state.creatineGrams||{};const k=dateKey();state.creatineGrams[k]=Math.round(((Number(state.creatineGrams[k])||0)+n)*10)/10;persist();renderToday()}
-function resetSupplements(){state.wheyProtein=state.wheyProtein||{};state.creatineGrams=state.creatineGrams||{};state.wheyProtein[dateKey()]=0;state.creatineGrams[dateKey()]=0;persist();renderToday()}
+function renderDailyCounters(){
+ const k=dateKey();
+ const water=Number(state.water?.[k])||0;
+ const whey=Number(state.wheyProtein?.[k])||0;
+ const creatine=Number(state.creatineGrams?.[k])||0;
+ const wc=document.getElementById("waterCount"), wb=document.getElementById("waterBar");
+ const wh=document.getElementById("wheyCount"), cr=document.getElementById("creatineCount");
+ if(wc)wc.textContent=water+" ml";
+ if(wb)wb.style.width=Math.min(100,water/2500*100)+"%";
+ if(wh)wh.textContent=whey+" g";
+ if(cr)cr.textContent=creatine+" g";
+}
+function addWater(n){state.water=state.water||{};const k=dateKey();state.water[k]=(Number(state.water[k])||0)+n;persist();renderDailyCounters()}
+function resetWater(){state.water=state.water||{};state.water[dateKey()]=0;persist();renderDailyCounters()}
+function addWhey(n){state.wheyProtein=state.wheyProtein||{};const k=dateKey();state.wheyProtein[k]=(Number(state.wheyProtein[k])||0)+n;persist();renderDailyCounters()}
+function addCreatine(n){state.creatineGrams=state.creatineGrams||{};const k=dateKey();state.creatineGrams[k]=Math.round(((Number(state.creatineGrams[k])||0)+n)*10)/10;persist();renderDailyCounters()}
+function resetSupplements(){state.wheyProtein=state.wheyProtein||{};state.creatineGrams=state.creatineGrams||{};state.wheyProtein[dateKey()]=0;state.creatineGrams[dateKey()]=0;persist();renderDailyCounters()}
 function renderWeek(){let day=weekday.value;weekMeals.innerHTML=weekly[day].map(m=>`<div class="card"><div class="row"><h3>${m[1]}</h3><span class="time">${m[0]}</span></div><ul class="foodlist">${m[2].map(x=>"<li>"+x+"</li>").join("")}</ul></div>`).join("")}
 function startOfWeek(d=new Date()){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
 function weekDates(){let s=startOfWeek();return Array.from({length:7},(_,i)=>{let d=new Date(s);d.setDate(s.getDate()+i);return d})}
@@ -167,26 +178,20 @@ async function logout(){if(window.firebase&&firebase.apps.length)await firebase.
 function initAuth(){if(!firebaseReady()){authSetup.classList.remove("hidden");return}try{if(!firebase.apps.length)firebase.initializeApp(window.FIT_FIREBASE_CONFIG);firebase.auth().onAuthStateChanged(u=>{if(u)showApp(u)})}catch(e){authSetup.classList.remove("hidden")}}
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
-// Delegação de eventos: funciona mesmo se os elementos forem redesenhados.
-document.addEventListener("click", function(event) {
- const button = event.target.closest("[data-action]");
- if (!button) return;
- switch (button.dataset.action) {
-  case "water-250": addWater(250); break;
-  case "water-500": addWater(500); break;
-  case "water-reset": resetWater(); break;
-  case "whey-5": addWhey(5); break;
-  case "whey-10": addWhey(10); break;
-  case "creatine-1": addCreatine(1); break;
-  case "creatine-3": addCreatine(3); break;
-  case "supplements-reset": resetSupplements(); break;
- }
-});
-window.addWater = addWater;
-window.addWhey = addWhey;
-window.addCreatine = addCreatine;
-window.resetWater = resetWater;
-window.resetSupplements = resetSupplements;
+// Eventos diretos: cada controle chama sua função e atualiza somente os displays relacionados.
+document.getElementById("addWater250").addEventListener("click",()=>addWater(250));
+document.getElementById("addWater500").addEventListener("click",()=>addWater(500));
+document.getElementById("resetWaterBtn").addEventListener("click",resetWater);
+document.getElementById("addWhey5").addEventListener("click",()=>addWhey(5));
+document.getElementById("addWhey10").addEventListener("click",()=>addWhey(10));
+document.getElementById("addCreatine1").addEventListener("click",()=>addCreatine(1));
+document.getElementById("addCreatine3").addEventListener("click",()=>addCreatine(3));
+document.getElementById("resetSupplementsBtn").addEventListener("click",resetSupplements);
+window.addWater=addWater;
+window.addWhey=addWhey;
+window.addCreatine=addCreatine;
+window.resetWater=resetWater;
+window.resetSupplements=resetSupplements;
 
 initAuth();
 </script>
