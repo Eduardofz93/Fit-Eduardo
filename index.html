@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#173449">
-<link rel="manifest" href="manifest.webmanifest">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173449"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Fit Eduardo</title>
 <style>
-:root{--navy:#173449;--green:#16865b;--bg:#f3f6f5;--card:#fff;--muted:#65756f;--line:#e4ebe7}
+:root{--navy:#173449;--green:#16865b;--bg:#f3f6f5;--card:#fff;--muted:#65756f;--line:#e4ebe7;--red:#a83d36}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#1e2d28}
 header{background:var(--navy);color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
 header small{color:#c6d8df}h1{font-size:25px;margin:4px 0 12px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#294b5f;padding:11px;border-radius:12px}.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:#d1e0e5}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#294b5f;padding:11px;border-radius:12px;min-width:0}.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:#d1e0e5}
+.stat button{border:0;background:transparent;color:#fff;text-align:left;padding:0;font:inherit;width:100%}
 nav{display:flex;gap:8px;padding:12px;overflow:auto;position:sticky;top:0;background:var(--bg);z-index:2}
 nav button,.btn{border:0;border-radius:999px;padding:10px 14px;background:#e2ebe6;color:#244238;font-weight:650;white-space:nowrap}
 nav button.active,.btn.primary{background:var(--green);color:white}
@@ -21,124 +21,150 @@ main{padding:4px 13px 35px;max-width:760px;margin:auto}.panel{display:none}.pane
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);margin-top:2px}.food{font-size:14px;line-height:1.55}.time{font-weight:750;color:var(--green)}.done .food{text-decoration:line-through;color:#87928d}
 .tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#eaf4ee;color:#246448}
 .progress{height:9px;background:#e5ece8;border-radius:9px;overflow:hidden}.progress>div{height:100%;background:var(--green);width:0}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}input[type=number],input[type=time],input[type=text],select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}input[type=number],input[type=time],input[type=text],input[type=password],input[type=email],select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit}
 button{cursor:pointer}.foodlist{padding-left:18px;margin:8px 0}.foodlist li{margin:3px 0}
 .exercise{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 .warning{background:#fff7e8;border:1px solid #f0dfb9;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.control{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.control .btn{flex:1}.small{font-size:12px}.chart{width:100%;height:145px;display:block;background:#fbfdfc;border:1px solid var(--line);border-radius:12px}.chart-label{font-size:12px;color:var(--muted)}.daycard{border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0;background:#fff}.daycard.confirmed{border-color:#16865b;background:#f1faf5}.daycard h3{font-size:16px}.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.auth-card{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 35px #102f2418}.auth-card h1{color:var(--navy)}.hidden{display:none!important}.danger{color:var(--red)}.inline-edit{display:flex;gap:6px;align-items:center}.inline-edit input{max-width:110px}.secondary{background:#eef2ef}
 </style>
 </head>
 <body>
-<header>
- <small>SEU ASSISTENTE DIÁRIO</small><h1>Fit Eduardo</h1>
- <div id="today" style="margin-bottom:13px;color:#d4e3e8"></div>
- <div class="stats">
-  <div class="stat"><span>Meta calórica inicial</span><b>2.200 kcal</b></div>
-  <div class="stat"><span>Meta de proteína</span><b>160 g</b></div>
+<div id="authScreen" class="auth-wrap">
+ <div class="auth-card">
+  <small style="color:#16865b;font-weight:700">SEU ASSISTENTE DIÁRIO</small><h1>Fit Eduardo</h1>
+  <div id="authSetup" class="warning hidden">A autenticação ainda não foi configurada. Siga o arquivo <b>CONFIGURAR-FIREBASE.txt</b> incluído no pacote e preencha <b>firebase-config.js</b>. Não publique senhas nesse arquivo.</div>
+  <div id="authForm">
+   <p class="muted">Entre para acessar seus registros.</p>
+   <label for="username">Login</label><input id="username" type="text" autocomplete="username" placeholder="Seu usuário">
+   <label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
+   <button class="btn primary" style="width:100%;margin-top:15px" onclick="login()">Entrar</button>
+   <p id="authError" class="muted" role="status"></p>
+  </div>
  </div>
+</div>
+<div id="app" class="hidden">
+<header>
+ <small>SEU ASSISTENTE DIÁRIO</small><h1>Fit Eduardo</h1><div id="today" style="margin-bottom:13px;color:#d4e3e8"></div>
+ <div class="stats">
+  <div class="stat"><button onclick="editGoal('calories')"><span>Meta calórica · toque para editar</span><b id="calorieGoal">2.200 kcal</b></button></div>
+  <div class="stat"><button onclick="editGoal('protein')"><span>Meta de proteína · toque para editar</span><b id="proteinGoal">160 g</b></button></div>
+ </div>
+ <div class="row" style="margin-top:10px"><span class="small" id="userLabel"></span><button class="btn" onclick="logout()">Sair</button></div>
 </header>
-<nav>
- <button class="active" data-tab="dia">Meu dia</button><button data-tab="semana">Cardápio semanal</button><button data-tab="treino">Treinos</button><button data-tab="progresso">Progresso</button><button data-tab="ajustes">Ajustes</button>
-</nav>
+<nav><button class="active" data-tab="dia">Meu dia</button><button data-tab="semana">Cardápio semanal</button><button data-tab="treino">Treinos</button><button data-tab="progresso">Progresso</button><button data-tab="ajustes">Ajustes</button></nav>
 <main>
 <section id="dia" class="panel active">
- <div class="card">
-  <div class="row"><h2>Checklist de hoje</h2><span class="tag" id="completion">0/5 concluídas</span></div>
-  <div class="progress"><div id="bar"></div></div>
-  <p class="muted" id="daytype"></p>
-  <div id="dailyMeals"></div>
- </div>
- <div class="card">
-  <h2>Hidratação</h2><div class="row"><b id="waterCount">0 ml</b><span class="muted">Meta inicial: 2.500 ml</span></div>
-  <div class="progress"><div id="waterBar"></div></div>
-  <div class="row" style="margin-top:12px"><button class="btn" onclick="addWater(250)">+ 250 ml</button><button class="btn" onclick="addWater(500)">+ 500 ml</button><button class="btn" onclick="resetWater()">Zerar</button></div>
- </div>
- <div class="card">
-  <h2>Suplementação</h2><div id="supplements"></div>
-  <p class="muted">Whey é complementar: use a dose somente quando precisar completar a meta diária de proteína. Creatina diariamente, conforme orientação profissional.</p>
+ <div class="card"><div class="row"><h2>Checklist de hoje</h2><span class="tag" id="completion">0/5 concluídas</span></div><div class="progress"><div id="bar"></div></div><p class="muted" id="daytype"></p><div id="dailyMeals"></div></div>
+ <div class="card"><h2>Hidratação</h2><div class="row"><b id="waterCount">0 ml</b><span class="muted">Meta inicial: 2.500 ml</span></div><div class="progress"><div id="waterBar"></div></div><div class="control"><button class="btn" onclick="addWater(250)">+ 250 ml</button><button class="btn" onclick="addWater(500)">+ 500 ml</button><button class="btn" onclick="resetWater()">Zerar</button></div></div>
+ <div class="card"><h2>Suplementação · consumo de hoje</h2>
+  <div class="grid2"><div><label>Proteína proveniente do whey (g)</label><b id="wheyCount">0 g</b><div class="control"><button class="btn" onclick="addWhey(5)">+5 g</button><button class="btn" onclick="addWhey(10)">+10 g</button></div></div>
+  <div><label>Creatina consumida (g)</label><b id="creatineCount">0 g</b><div class="control"><button class="btn" onclick="addCreatine(1)">+1 g</button><button class="btn" onclick="addCreatine(3)">+3 g</button></div></div></div>
+  <div class="control"><button class="btn secondary" onclick="resetSupplements()">Zerar suplementos do dia</button></div>
+  <p class="muted">No whey, registre os gramas de proteína informados no rótulo, não o peso do pó. A creatina é registrada em gramas do produto consumido. Use conforme orientação profissional.</p>
  </div>
 </section>
-<section id="semana" class="panel">
- <div class="card"><h2>Cardápio de segunda a domingo</h2><p class="muted">Quantidades de arroz, feijão, carnes e tubérculos indicadas já preparados. Ajuste as porções com nutricionista; valores nutricionais variam conforme preparo e marca.</p><label>Selecione o dia</label><select id="weekday" onchange="renderWeek()"></select><div id="weekMeals"></div></div>
-</section>
+<section id="semana" class="panel"><div class="card"><h2>Cardápio de segunda a domingo</h2><p class="muted">Pesos de arroz, feijão, carnes e acompanhamentos são de alimentos preparados. O jantar foi adaptado para opções práticas semelhantes ao café da manhã. As porções são estimativas: a meta diária continua sendo referência, não garantia exata de calorias/macros.</p><label>Selecione o dia</label><select id="weekday" onchange="renderWeek()"></select><div id="weekMeals"></div></div></section>
 <section id="treino" class="panel">
- <div class="card"><h2>Agenda de musculação</h2><p>Segunda, quarta e sexta · 19h às 20h · sessões de aproximadamente 60 minutos.</p><div id="workout"></div></div>
- <div class="warning"><b>Atenção à coluna lombar e ao tornozelo direito:</b> apesar da liberação médica, valide cada exercício com o professor e, idealmente, com fisioterapeuta. Não treine com dor aguda, dor irradiada, formigamento ou perda de força. Interrompa e procure avaliação se ocorrerem. Os exercícios abaixo são uma proposta inicial, não substituem avaliação individual.</div>
+ <div class="card"><h2>Registro semanal de treinos</h2><p class="muted">Você pode registrar treino em qualquer dia. Só entram na contagem os dias confirmados por você.</p><div class="row"><b id="weeklyCount">0 treinos confirmados</b><span class="tag" id="weekRange"></span></div><div class="progress"><div id="trainingBar"></div></div><div id="workoutDays"></div></div>
+ <div class="warning"><b>Atenção à coluna lombar e ao tornozelo direito:</b> valide os exercícios com professor e, idealmente, fisioterapeuta. Não treine com dor aguda, dor irradiada, formigamento ou perda de força. Dias extras devem respeitar recuperação e orientação individual; não é necessário fazer musculação todos os dias.</div>
 </section>
 <section id="progresso" class="panel">
- <div class="card"><h2>Registrar evolução</h2>
-  <label>Peso (kg)</label><input id="weight" type="number" step=".1" placeholder="82.0">
-  <label>Gordura corporal (%)</label><input id="fat" type="number" step=".1" placeholder="25.5">
-  <label>Cintura (cm)</label><input id="waist" type="number" step=".1" placeholder="Medida em cm">
-  <button class="btn primary" style="margin-top:12px" onclick="saveProgress()">Salvar medição</button><div id="history"></div>
- </div>
+ <div class="card"><h2>Registrar evolução</h2><label>Peso (kg)</label><input id="weight" type="number" step=".1" placeholder="82.0"><label>Gordura corporal (%)</label><input id="fat" type="number" step=".1" placeholder="25.5"><label>Cintura (cm)</label><input id="waist" type="number" step=".1" placeholder="Medida em cm"><button class="btn primary" style="margin-top:12px" onclick="saveProgress()">Salvar medição</button><div id="historyList"></div></div>
+ <div class="card"><h2>Evolução do peso</h2><div id="weightChart"></div></div><div class="card"><h2>Evolução da gordura corporal</h2><div id="fatChart"></div></div><div class="card"><h2>Evolução da cintura</h2><div id="waistChart"></div><p class="muted">Cada indicador tem sua própria escala. Os gráficos são atualizados ao salvar uma nova medição.</p></div>
 </section>
 <section id="ajustes" class="panel">
- <div class="card"><h2>Lembretes</h2><p class="muted">Ative notificações e escolha lembretes. Em PWA, alarmes locais exatos podem não disparar se o navegador suspender o app ou o Android restringir sua atividade em segundo plano.</p>
-  <button class="btn primary" onclick="enableNotifications()">Ativar notificações</button><p id="notifyStatus" class="muted"></p>
-  <label>Lembrete de água a cada (minutos), enquanto o app estiver aberto</label><input id="waterInterval" type="number" min="30" max="240" value="90">
-  <button class="btn" style="margin-top:10px" onclick="saveSettings()">Salvar ajustes</button>
- </div>
- <div class="card"><h2>Metas iniciais</h2><p>2.200 kcal · 160 g proteína · 240 g carboidratos · 65 g gorduras (estimativas para revisão).</p><p class="muted">A meta calórica e os macros são pontos de partida aproximados, não prescrição clínica. Revise após 2–3 semanas com peso médio, medidas, fome e desempenho.</p></div>
+ <div class="card"><h2>Lembretes</h2><p class="muted">Em PWA, alarmes exatos podem não disparar se o navegador suspender o app ou o Android restringir a atividade em segundo plano.</p><button class="btn primary" onclick="enableNotifications()">Ativar notificações</button><p id="notifyStatus" class="muted"></p><label>Lembrete de água a cada (minutos), enquanto o app estiver aberto</label><input id="waterInterval" type="number" min="30" max="240" value="90"><button class="btn" style="margin-top:10px" onclick="saveSettings()">Salvar ajustes</button></div>
+ <div class="card"><h2>Metas de referência</h2><p id="macroText">2.200 kcal · 160 g proteína · macros restantes distribuídos conforme planejamento alimentar.</p><p class="muted">Metas iniciais estimadas para revisão. Alterações nas metas são salvas neste aparelho.</p></div>
 </section>
-</main>
-<footer>Fit Eduardo · Dados salvos neste aparelho. Faça backup/exportação manual se trocar de celular.</footer>
+</main><footer>Fit Eduardo · Registros armazenados localmente neste aparelho. Faça backup antes de trocar de dispositivo.</footer>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="./firebase-config.js"></script>
 <script>
-const meals = [
- {time:"07:00",name:"Café da manhã",foods:["2 ovos mexidos (aprox. 100 g)","2 fatias de pão integral (aprox. 50 g)","1 banana média","Café sem açúcar, se desejar"]},
- {time:"10:00",name:"Lanche da manhã",foods:["Iogurte natural/proteico (170 g)","Aveia (20 g)","1 fruta opcional conforme fome e meta energética"]},
- {time:"12:00",name:"Almoço",foods:["Frango, peixe ou carne magra (150–180 g)","Arroz cozido (120–150 g)","Feijão cozido (80–100 g)","Salada e legumes (150–200 g)","Azeite em pequena quantidade"]},
- {time:"17:30",name:"Lanche / pré-treino",foods:["Whey protein (30 g), se necessário para completar proteína","1 banana média","Aveia (30 g)"]},
- {time:"20:30",name:"Jantar / pós-treino",foods:["Frango ou peixe (160–180 g)","Batata cozida/assada (150–180 g) OU arroz cozido (120 g)","Legumes e verduras (150–200 g)","Creatina (3–5 g), diariamente"]}
+const meals=[
+{time:"07:00",name:"Café da manhã",foods:["2 ovos mexidos (aprox. 100 g)","2 fatias de pão integral (aprox. 50 g)","1 banana média","Café sem açúcar, se desejar"]},
+{time:"10:00",name:"Lanche da manhã",foods:["Iogurte natural/proteico (170 g)","Aveia (20 g)","1 fruta opcional conforme fome e meta energética"]},
+{time:"12:00",name:"Almoço",foods:["Frango, peixe ou carne magra (150–180 g)","Arroz cozido (120–150 g)","Feijão cozido (80–100 g)","Salada e legumes (150–200 g)","Azeite em pequena quantidade"]},
+{time:"17:30",name:"Lanche / pré-treino",foods:["Whey protein (30 g de pó), se necessário para completar proteína","1 banana média","Aveia (30 g)"]},
+{time:"20:30",name:"Jantar / pós-treino",foods:["Pão integral (2 fatias, 50 g)","Omelete com 2 ovos + claras (1 unidade/30 g)","Queijo branco/cottage (40 g)","Tomate (80 g) e 1 fruta pequena","Creatina conforme dose habitual, se utilizada"]}
 ];
-const restMeals = [
- ["07:00","Café da manhã",["2 ovos","2 fatias de pão integral","1 fruta"]],
- ["10:00","Lanche da manhã",["Iogurte proteico/natural (170 g)","Aveia (20 g)"]],
- ["12:00","Almoço",["Carne magra, frango ou peixe (150–180 g)","Arroz cozido (100–130 g)","Feijão cozido (80–100 g)","Salada e legumes (150–200 g)"]],
- ["16:00","Lanche da tarde",["Whey (30 g) somente se necessário","1 fruta","15 g de castanhas, se couber na meta"]],
- ["19:30","Jantar",["Frango ou peixe (160–180 g)","Batata ou mandioca (150 g) OU arroz cozido (120 g)","Legumes e verduras"]]
+const restMeals=[
+["07:00","Café da manhã",["2 ovos","2 fatias de pão integral","1 fruta"]],
+["10:00","Lanche da manhã",["Iogurte proteico/natural (170 g)","Aveia (20 g)"]],
+["12:00","Almoço",["Carne magra, frango ou peixe (150–180 g)","Arroz cozido (100–130 g)","Feijão cozido (80–100 g)","Salada e legumes (150–200 g)"]],
+["16:00","Lanche da tarde",["Whey (30 g de pó) somente se necessário","1 fruta","15 g de castanhas, se couber na meta"]],
+["19:30","Jantar",["2 fatias de pão integral ou 3 torradas integrais (50–60 g)","Frango desfiado (100 g) com cottage/requeijão light (20 g)","1 fruta pequena ou tomate/folhas","Chá ou café sem açúcar, se desejar"]]
 ];
-const weekly = {
-"Segunda":meals,
-"Terça":restMeals,
-"Quarta":meals,
-"Quinta":restMeals,
+const weekly={
+"Segunda":meals,"Terça":restMeals,"Quarta":meals,"Quinta":[...restMeals.slice(0,4),["19:30","Jantar",["Pão integral (2 fatias, 50 g)","Omelete de 2 ovos com queijo minas light (30 g)","Iogurte natural/proteico (100–170 g)"]]],
 "Sexta":meals,
-"Sábado":[["07:00","Café da manhã",["2 ovos","2 fatias de pão integral","Queijo branco (30 g)","1 fruta"]],["10:00","Lanche",["Iogurte proteico (170 g)","15 g de castanhas"]],["12:00","Almoço",["Carne magra ou frango (160 g)","Arroz cozido (120 g)","Feijão (100 g)","Salada"]],["16:00","Lanche",["Whey (30 g) se necessário","1 banana"]],["19:30","Jantar",["Peixe (180 g)","Batata (150–180 g)","Legumes"]]],
-"Domingo":[["07:00","Café da manhã",["Omelete com 3 ovos","1–2 fatias de pão integral","1 fruta"]],["10:00","Lanche",["Iogurte proteico (170 g)","Aveia (20 g)"]],["12:00","Almoço",["Frango assado ou carne magra (160 g)","Arroz (120 g)","Feijão (100 g)","Salada e legumes"]],["16:00","Lanche",["Whey (30 g) se necessário","1 fruta"]],["19:30","Jantar",["Frango ou peixe (160–180 g)","Batata-doce (150 g)","Legumes"]]]
+"Sábado":[["07:00","Café da manhã",["2 ovos","2 fatias de pão integral","Queijo branco (30 g)","1 fruta"]],["10:00","Lanche",["Iogurte proteico (170 g)","15 g de castanhas"]],["12:00","Almoço",["Carne magra ou frango (160 g)","Arroz cozido (120 g)","Feijão (100 g)","Salada"]],["16:00","Lanche",["Whey (30 g de pó) se necessário","1 banana"]],["19:30","Jantar",["Sanduíche integral (2 fatias/50 g)","Atum em água escorrido (100 g) com cottage (30 g)","Salada, tomate e cenoura (100 g)"]]],
+"Domingo":[["07:00","Café da manhã",["Omelete com 3 ovos","1–2 fatias de pão integral","1 fruta"]],["10:00","Lanche",["Iogurte proteico (170 g)","Aveia (20 g)"]],["12:00","Almoço",["Frango assado ou carne magra (160 g)","Arroz (120 g)","Feijão (100 g)","Salada e legumes"]],["16:00","Lanche",["Whey (30 g de pó) se necessário","1 fruta"]],["19:30","Jantar",["2 torradas grandes ou pão integral (50 g)","Ovos mexidos (2 ovos) + ricota temperada (50 g)","Peito de peru/frango caseiro (50 g) e folhas"]]]
 };
-const workouts = {
-"Treino A — Segunda":[["Chest press na máquina","2–3 × 10–12"],["Puxada frontal","2–3 × 10–12"],["Cadeira extensora","2 × 12"],["Mesa flexora","2 × 12"],["Rosca bíceps na polia","2 × 12"],["Tríceps na polia","2 × 12"],["Bicicleta leve, se tornozelo tolerar","10 min"]],
-"Treino B — Quarta":[["Peck deck","2–3 × 10–12"],["Remada sentada com apoio","2–3 × 10–12"],["Abdutora","2 × 12–15"],["Flexora sentada","2 × 12"],["Elevação lateral sentada","2 × 12"],["Rosca bíceps sentada","2 × 12"],["Bicicleta leve, se tornozelo tolerar","10 min"]],
-"Treino C — Sexta":[["Supino inclinado na máquina","2–3 × 10–12"],["Puxada neutra","2–3 × 10–12"],["Cadeira extensora","2 × 12"],["Abdutora","2 × 12–15"],["Tríceps na polia","2 × 12"],["Elevação lateral sentada","2 × 12"],["Bicicleta ou caminhada leve, conforme tolerância","10 min"]]
+const workoutPlans={
+"Segunda":["Treino A — membros superiores e inferiores (máquinas)","Chest press, puxada frontal, cadeira extensora, mesa flexora, bíceps e tríceps conforme prescrição."],
+"Terça":["Atividade opcional / recuperação","Caminhada leve ou bicicleta de baixo impacto e mobilidade, somente se liberado e sem sintomas."],
+"Quarta":["Treino B — máquinas com apoio","Peck deck, remada apoiada, abdutora, flexora sentada, elevação lateral e bíceps."],
+"Quinta":["Atividade opcional / recuperação","Mobilidade ou cardio leve de baixo impacto, sem obrigação de musculação."],
+"Sexta":["Treino C — máquinas","Supino inclinado na máquina, puxada neutra, extensora, abdutora, tríceps e elevação lateral."],
+"Sábado":["Atividade livre / recuperação","Se desejar e estiver bem: atividade leve e compatível com sua condição física."],
+"Domingo":["Descanso / recuperação","Descanso é parte do planejamento. Registre somente se realizar atividade física estruturada."]
 };
-const key = "fitEduardo_v1";
-let state = JSON.parse(localStorage.getItem(key)||'{}');
-function persist(){localStorage.setItem(key,JSON.stringify(state))}
-function dateKey(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const stateKey="fitEduardo_v2";let state={};let authUser=null;let waterTimer=null;
+function persist(){localStorage.setItem(stateKey,JSON.stringify(state))}
+function dateKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function loadState(){
+ try{
+  const current=localStorage.getItem(stateKey);
+  if(current){state=JSON.parse(current)||{};return}
+  const old=JSON.parse(localStorage.getItem("fitEduardo_v1")||"{}");
+  state={...old};
+  if(Array.isArray(state.history))state.history=state.history.map(x=>{let d=x.date||"";if(/^\d{2}\/\d{2}\/\d{4}$/.test(d)){let [dd,mm,yyyy]=d.split("/");d=`${yyyy}-${mm}-${dd}`}return {...x,date:d}});
+  persist();
+ }catch(e){state={}}
+}
+function goalDefault(){state.goals=state.goals||{calories:2200,protein:160}}
 function todayMeals(){return [1,3,5].includes(new Date().getDay())?meals:restMeals}
+function renderGoals(){goalDefault();calorieGoal.textContent=Number(state.goals.calories).toLocaleString("pt-BR")+" kcal";proteinGoal.textContent=state.goals.protein+" g";macroText.textContent=state.goals.calories+" kcal · "+state.goals.protein+" g de proteína"}
+function editGoal(k){goalDefault();let label=k==="calories"?"Meta diária de calorias (kcal)":"Meta diária de proteína (g)";let v=prompt(label,state.goals[k]);if(v===null)return;let n=Number(String(v).replace(",","."));if(!Number.isFinite(n)||n<=0){alert("Informe um número válido.");return}state.goals[k]=Math.round(n);persist();renderGoals()}
 function renderToday(){
- const d=new Date();document.getElementById("today").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
- const train=[1,3,5].includes(d.getDay());document.getElementById("daytype").textContent=train?"Dia de musculação · 19h–20h":"Dia sem musculação";
- const list=todayMeals(), done=state.done?.[dateKey()]||{};
- document.getElementById("dailyMeals").innerHTML=list.map((m,i)=>`<div class="meal ${done[i]?'done':''}"><input type="checkbox" ${done[i]?'checked':''} onchange="toggleMeal(${i},this.checked)"><div><div class="row"><h3>${m.name}</h3><span class="time">${m.time}</span></div><div class="food">${m.foods.map(f=>"• "+f).join("<br>")}</div></div><span class="tag">${done[i]?'Feito':'Pendente'}</span></div>`).join("");
- const count=Object.values(done).filter(Boolean).length;document.getElementById("completion").textContent=count+"/"+list.length+" concluídas";document.getElementById("bar").style.width=(count/list.length*100)+"%";
- document.getElementById("supplements").innerHTML=`<div class="meal"><input type="checkbox" ${state.creatine?.[dateKey()]?'checked':''} onchange="toggleSupplement('creatine',this.checked)"><div><h3>Creatina · 3–5 g</h3><div class="muted">Todos os dias</div></div><span class="tag">Diário</span></div><div class="meal"><input type="checkbox" ${state.whey?.[dateKey()]?'checked':''} onchange="toggleSupplement('whey',this.checked)"><div><h3>Whey · 30 g se necessário</h3><div class="muted">Marque somente quando consumir</div></div><span class="tag">Opcional</span></div>`;
- document.getElementById("waterCount").textContent=(state.water?.[dateKey()]||0)+" ml";document.getElementById("waterBar").style.width=Math.min(100,(state.water?.[dateKey()]||0)/2500*100)+"%";
+ const d=new Date();today.textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+ daytype.textContent=[1,3,5].includes(d.getDay())?"Dia habitual de musculação · 19h–20h":"Dia livre / recuperação";
+ const list=todayMeals(),done=state.done?.[dateKey()]||{};
+ dailyMeals.innerHTML=list.map((m,i)=>`<div class="meal ${done[i]?'done':''}"><input type="checkbox" ${done[i]?'checked':''} onchange="toggleMeal(${i},this.checked)"><div><div class="row"><h3>${m.name}</h3><span class="time">${m.time}</span></div><div class="food">${m.foods.map(f=>"• "+f).join("<br>")}</div></div><span class="tag">${done[i]?'Feito':'Pendente'}</span></div>`).join("");
+ let count=Object.values(done).filter(Boolean).length;completion.textContent=count+"/"+list.length+" concluídas";bar.style.width=(count/list.length*100)+"%";
+ waterCount.textContent=(state.water?.[dateKey()]||0)+" ml";waterBar.style.width=Math.min(100,(state.water?.[dateKey()]||0)/2500*100)+"%";
+ wheyCount.textContent=(state.wheyProtein?.[dateKey()]||0)+" g";creatineCount.textContent=(state.creatineGrams?.[dateKey()]||0)+" g";
 }
 function toggleMeal(i,v){state.done=state.done||{};state.done[dateKey()]=state.done[dateKey()]||{};state.done[dateKey()][i]=v;persist();renderToday()}
-function toggleSupplement(k,v){state[k]=state[k]||{};state[k][dateKey()]=v;persist();renderToday()}
 function addWater(n){state.water=state.water||{};state.water[dateKey()]=(state.water[dateKey()]||0)+n;persist();renderToday()}
 function resetWater(){state.water=state.water||{};state.water[dateKey()]=0;persist();renderToday()}
-function renderWeek(){let day=document.getElementById("weekday").value;document.getElementById("weekMeals").innerHTML=weekly[day].map(m=>`<div class="card"><div class="row"><h3>${m[1]}</h3><span class="time">${m[0]}</span></div><ul class="foodlist">${m[2].map(x=>"<li>"+x+"</li>").join("")}</ul></div>`).join("")}
-function renderWorkout(){document.getElementById("workout").innerHTML=Object.entries(workouts).map(([name,arr])=>`<div class="card"><h3>${name}</h3>${arr.map(x=>`<div class="exercise"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}</div>`).join("")}
-function saveProgress(){state.history=state.history||[];state.history.unshift({date:new Date().toLocaleDateString("pt-BR"),weight:weight.value,fat:fat.value,waist:waist.value});persist();renderHistory();weight.value=fat.value=waist.value=""}
-function renderHistory(){document.getElementById("history").innerHTML=(state.history||[]).map(x=>`<div class="exercise"><span>${x.date}</span><span>${x.weight||"—"} kg · ${x.fat||"—"}% · cintura ${x.waist||"—"} cm</span></div>`).join("")}
-async function enableNotifications(){if(!("Notification" in window)){notifyStatus.textContent="Este navegador não oferece notificações.";return}let p=await Notification.requestPermission();notifyStatus.textContent=p==="granted"?"Permissão concedida. Os lembretes podem ser enviados enquanto o app estiver ativo.":"Permissão não concedida."}
+function addWhey(n){state.wheyProtein=state.wheyProtein||{};state.wheyProtein[dateKey()]=(state.wheyProtein[dateKey()]||0)+n;persist();renderToday()}
+function addCreatine(n){state.creatineGrams=state.creatineGrams||{};state.creatineGrams[dateKey()]=Math.round(((state.creatineGrams[dateKey()]||0)+n)*10)/10;persist();renderToday()}
+function resetSupplements(){state.wheyProtein=state.wheyProtein||{};state.creatineGrams=state.creatineGrams||{};state.wheyProtein[dateKey()]=0;state.creatineGrams[dateKey()]=0;persist();renderToday()}
+function renderWeek(){let day=weekday.value;weekMeals.innerHTML=weekly[day].map(m=>`<div class="card"><div class="row"><h3>${m[1]}</h3><span class="time">${m[0]}</span></div><ul class="foodlist">${m[2].map(x=>"<li>"+x+"</li>").join("")}</ul></div>`).join("")}
+function startOfWeek(d=new Date()){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+function weekDates(){let s=startOfWeek();return Array.from({length:7},(_,i)=>{let d=new Date(s);d.setDate(s.getDate()+i);return d})}
+function renderWorkout(){let dates=weekDates(),days=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];let records=state.training||{};let count=dates.filter(d=>records[dateKey(d)]?.done).length;weeklyCount.textContent=count+(count===1?" treino confirmado":" treinos confirmados");weekRange.textContent=dates[0].toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+"–"+dates[6].toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});trainingBar.style.width=(count/7*100)+"%";
+ workoutDays.innerHTML=dates.map((d,i)=>{let day=days[i],k=dateKey(d),rec=records[k]||{},plan=workoutPlans[day];return `<div class="daycard ${rec.done?'confirmed':''}"><div class="row"><h3>${day} · ${d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</h3><span class="tag">${rec.done?"Realizado":"Não confirmado"}</span></div><p><b>${plan[0]}</b><br><span class="muted">${plan[1]}</span></p><label>Observação (opcional)</label><input type="text" id="note-${k}" value="${escapeHtml(rec.note||"")}" placeholder="Ex.: treino de peito, caminhada..."><div class="control"><button class="btn ${rec.done?'secondary':'primary'}" onclick="confirmWorkout('${k}')">${rec.done?"Treino confirmado ✓":"Confirmar treino realizado"}</button>${rec.done?`<button class="btn secondary" onclick="undoWorkout('${k}')">Desfazer</button>`:""}</div></div>`}).join("")}
+function confirmWorkout(k){state.training=state.training||{};let note=document.getElementById("note-"+k)?.value||"";state.training[k]={done:true,note,confirmedAt:new Date().toISOString()};persist();renderWorkout()}
+function undoWorkout(k){if(!confirm("Deseja retirar a confirmação deste treino?"))return;state.training[k]={done:false,note:""};persist();renderWorkout()}
+function saveProgress(){let w=Number(weight.value),f=Number(fat.value),c=Number(waist.value);if(!w&&!f&&!c){alert("Informe pelo menos uma medida.");return}state.history=state.history||[];state.history.unshift({date:dateKey(),weight:w||null,fat:f||null,waist:c||null});persist();weight.value=fat.value=waist.value="";renderHistory()}
+function renderHistory(){let h=state.history||[];historyList.innerHTML=h.map(x=>`<div class="exercise"><span>${new Date(x.date+"T12:00:00").toLocaleDateString("pt-BR")}</span><span>${x.weight??"—"} kg · ${x.fat??"—"}% · cintura ${x.waist??"—"} cm</span></div>`).join("")||'<p class="muted">Nenhuma medição registrada ainda.</p>';drawChart("weightChart","weight","Peso (kg)","#176b9a");drawChart("fatChart","fat","Gordura (%)","#b07827");drawChart("waistChart","waist","Cintura (cm)","#16865b")}
+function drawChart(id,key,label,color){let entries=(state.history||[]).filter(x=>x[key]!==null&&x[key]!==undefined&&x[key]!=="" ).slice().reverse();let el=document.getElementById(id);if(!entries.length){el.innerHTML='<p class="muted">Registre pelo menos uma medição para visualizar o gráfico.</p>';return}let vals=entries.map(x=>Number(x[key]));let min=Math.min(...vals),max=Math.max(...vals);let pad=Math.max((max-min)*.2,Math.abs(max)*.025,0.5);let lo=min-pad,hi=max+pad;let pts=vals.map((v,i)=>{let x=30+(entries.length===1?0:i*240/(entries.length-1));let y=112-(v-lo)/(hi-lo)*88;return [x,y,v]});let poly=pts.map(p=>p[0]+","+p[1]).join(" ");let dots=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${color}"><title>${p[2]}</title></circle>`).join("");let first=entries[0].date,last=entries[entries.length-1].date;el.innerHTML=`<div class="row"><b>${vals[vals.length-1].toLocaleString("pt-BR")} ${label}</b><span class="chart-label">${entries.length} registro(s)</span></div><svg class="chart" viewBox="0 0 300 145" role="img" aria-label="${label} ao longo do tempo"><line x1="25" y1="112" x2="275" y2="112" stroke="#dce5e0"/><line x1="25" y1="24" x2="275" y2="24" stroke="#edf1ee"/><polyline points="${poly}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}<text x="25" y="133" font-size="9" fill="#65756f">${first.slice(5).split("-").reverse().join("/")}</text><text x="275" y="133" text-anchor="end" font-size="9" fill="#65756f">${last.slice(5).split("-").reverse().join("/")}</text></svg><div class="chart-label">Mín.: ${min} · Máx.: ${max}</div>`}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function enableNotifications(){if(!("Notification"in window)){notifyStatus.textContent="Este navegador não oferece notificações.";return}let p=await Notification.requestPermission();notifyStatus.textContent=p==="granted"?"Permissão concedida. Notificações dependem do app estar ativo.":"Permissão não concedida."}
 function saveSettings(){state.waterInterval=Number(waterInterval.value);persist();notifyStatus.textContent="Ajustes salvos."}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")}));
-document.getElementById("weekday").innerHTML=Object.keys(weekly).map(x=>`<option>${x}</option>`).join("");document.getElementById("weekday").value=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][new Date().getDay()];
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-renderToday();renderWeek();renderWorkout();renderHistory();
+weekday.innerHTML=Object.keys(weekly).map(x=>`<option>${x}</option>`).join("");weekday.value=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][new Date().getDay()];
+function showApp(user){authUser=user;authScreen.classList.add("hidden");app.classList.remove("hidden");userLabel.textContent="Sessão: "+(user.displayName||user.email||"autenticada");loadState();goalDefault();renderGoals();renderToday();renderWeek();renderWorkout();renderHistory();waterInterval.value=state.waterInterval||90}
+function firebaseReady(){return window.FIT_FIREBASE_CONFIG&&window.FIT_FIREBASE_CONFIG.apiKey&&window.FIT_FIREBASE_CONFIG.apiKey!=="COLE_SUA_API_KEY"}
+async function login(){authError.textContent="";if(!firebaseReady()){authSetup.classList.remove("hidden");authError.textContent="Autenticação não configurada. Consulte CONFIGURAR-FIREBASE.txt.";return}try{if(!firebase.apps.length)firebase.initializeApp(window.FIT_FIREBASE_CONFIG);let u=username.value.trim();let email=u.includes("@")?u:(u+"@fit-eduardo.app");let result=await firebase.auth().signInWithEmailAndPassword(email,password.value);showApp(result.user)}catch(e){authError.textContent="Não foi possível entrar. Confira usuário/senha e a configuração do Firebase."}}
+async function logout(){if(window.firebase&&firebase.apps.length)await firebase.auth().signOut();app.classList.add("hidden");authScreen.classList.remove("hidden");password.value=""}
+function initAuth(){if(!firebaseReady()){authSetup.classList.remove("hidden");return}try{if(!firebase.apps.length)firebase.initializeApp(window.FIT_FIREBASE_CONFIG);firebase.auth().onAuthStateChanged(u=>{if(u)showApp(u)})}catch(e){authSetup.classList.remove("hidden")}}
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+initAuth();
 </script>
 </body></html>

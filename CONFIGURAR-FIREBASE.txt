@@ -1,0 +1,18 @@
+FIT EDUARDO V2 — PUBLICAÇÃO E LOGIN SEGURO
+
+O login desta versão usa Firebase Authentication (e-mail/senha). O nome de usuário digitado no app é convertido internamente para usuario@fit-eduardo.app. Portanto, crie no Firebase um usuário com esse endereço e defina uma senha nova, que não tenha sido compartilhada em mensagens.
+
+1) Acesse https://console.firebase.google.com/ e crie um projeto (pode ser no plano gratuito).
+2) Em Authentication > Get started > Sign-in method, habilite Email/Password.
+3) Em Authentication > Users, clique em Add user e crie: eduardofz93@fit-eduardo.app. Defina ali uma senha nova e forte. Não use senha que já tenha sido exposta.
+4) Em Project settings > General > Your apps, adicione um app Web (ícone </>) e copie a configuração do SDK.
+5) Abra firebase-config.js e substitua os valores de exemplo por apiKey, authDomain, projectId e appId fornecidos pelo Firebase. Esses identificadores são configuração pública do cliente; nunca coloque senha ou chave privada nesse arquivo.
+6) Em Authentication > Settings > Authorized domains, confirme que eduardofz93.github.io está autorizado (adicione se necessário).
+7) Envie TODOS os arquivos desta pasta para a raiz do repositório GitHub, substituindo os arquivos antigos. Inclua firebase-config.js, os dois PNGs e icon.svg.
+8) Aguarde a publicação do GitHub Pages, abra o site e entre com login eduardofz93 e a senha nova criada no Firebase.
+
+IMPORTANTE SOBRE PRIVACIDADE:
+- O Firebase protege a autenticação, mas os registros de alimentação, água, treinos e medidas desta versão continuam armazenados no armazenamento local do navegador/aparelho. O login não sincroniza esses dados entre aparelhos.
+- O repositório GitHub Pages continua público. Não coloque senhas no código, no GitHub ou no arquivo de configuração.
+- A versão PWA pode exigir atualizar/limpar o cache do site após publicação. O service worker desta versão usa cache v2.
+- Para produção com dados sincronizados, será necessário adicionar banco de dados e regras de acesso (por exemplo, Firestore) em uma etapa posterior.

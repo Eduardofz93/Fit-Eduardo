@@ -1,21 +1,12 @@
-FIT EDUARDO — PWA instalável para Android
+FIT EDUARDO — VERSÃO 2
 
-Conteúdo:
-- index.html: aplicativo
-- manifest.webmanifest: configuração PWA
-- sw.js: cache offline
+Novidades:
+- Metas de calorias e proteínas editáveis ao tocar nos indicadores.
+- Contadores diários de proteína proveniente do whey e de creatina consumida.
+- Jantares adaptados a sanduíches, torradas, ovos, queijos magros, frango e atum.
+- Registro de treino confirmado para qualquer dia da semana e resumo semanal.
+- Três gráficos separados para peso, gordura corporal e cintura, atualizados ao salvar medições.
+- Tela de login integrada ao Firebase Authentication.
+- Ícones PWA 192x192 e 512x512 e cache atualizado.
 
-Como publicar/instalar:
-1. Hospede os três arquivos em um endereço HTTPS (por exemplo, GitHub Pages, Netlify ou servidor próprio).
-2. Abra o endereço no Chrome do Android.
-3. Menu ⋮ > Instalar aplicativo (ou Adicionar à tela inicial).
-4. Abra pela tela inicial.
-
-Limitações importantes:
-- PWA não garante alarmes locais exatos em segundo plano. Notificações dependem do navegador, permissões, conexão/execução e otimizações de bateria do Android.
-- O checklist e registros ficam no armazenamento local do navegador/aparelho. Limpar os dados do navegador pode apagar o histórico.
-- Para alarmes robustos em horários exatos, seria necessário empacotar em app nativo com agendamento Android (AlarmManager/WorkManager) e testar em seu aparelho.
-
-Observações:
-- O cardápio é um modelo inicial; calorias e macros precisam de validação com nutricionista.
-- O treino deve ser validado presencialmente considerando cirurgia lombar e lesão no tendão do tornozelo.
+ANTES DE PUBLICAR: siga integralmente CONFIGURAR-FIREBASE.txt e configure firebase-config.js. Sem essa configuração, o login permanecerá bloqueado por segurança.
