@@ -1,5 +1,5 @@
-const CACHE='fit-eduardo-v20';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./firebase-config.js'];
+const CACHE='fit-eduardo-v21';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./fit-assistant-192.jpg','./firebase-config.js'];
 
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
