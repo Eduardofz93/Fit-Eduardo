@@ -56,11 +56,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <main>
 <section id="dia" class="panel active">
  <div class="card"><div class="row"><h2>Checklist de hoje</h2><span class="tag" id="completion">0/5 concluídas</span></div><div class="progress"><div id="bar"></div></div><p class="muted" id="daytype"></p><div id="dailyMeals"></div></div>
- <div class="card"><h2>Hidratação</h2><div class="row"><b id="waterCount">0 ml</b><span class="muted">Meta inicial: 2.500 ml</span></div><div class="progress"><div id="waterBar"></div></div><div class="control"><button type="button" class="btn" id="addWater250" onclick="addWater(250)">+ 250 ml</button><button type="button" class="btn" id="addWater500" onclick="addWater(500)">+ 500 ml</button><button type="button" class="btn" id="resetWaterBtn" onclick="resetWater()">Zerar</button></div></div>
+ <div class="card"><h2>Hidratação</h2><div class="row"><b id="waterCount">0 ml</b><span class="muted">Meta inicial: 2.500 ml</span></div><div class="progress"><div id="waterBar"></div></div><div class="control"><button type="button" class="btn" id="addWater250" data-action="water-250">+ 250 ml</button><button type="button" class="btn" id="addWater500" data-action="water-500">+ 500 ml</button><button type="button" class="btn" id="resetWaterBtn" data-action="water-reset">Zerar</button></div></div>
  <div class="card"><h2>Suplementação · consumo de hoje</h2>
-  <div class="grid2"><div><label>Proteína proveniente do whey (g)</label><b id="wheyCount">0 g</b><div class="control"><button type="button" class="btn" id="addWhey5" onclick="addWhey(5)">+5 g</button><button type="button" class="btn" id="addWhey10" onclick="addWhey(10)">+10 g</button></div></div>
-  <div><label>Creatina consumida (g)</label><b id="creatineCount">0 g</b><div class="control"><button type="button" class="btn" id="addCreatine1" onclick="addCreatine(1)">+1 g</button><button type="button" class="btn" id="addCreatine3" onclick="addCreatine(3)">+3 g</button></div></div></div>
-  <div class="control"><button type="button" class="btn secondary" id="resetSupplementsBtn" onclick="resetSupplements()">Zerar suplementos do dia</button></div>
+  <div class="grid2"><div><label>Proteína proveniente do whey (g)</label><b id="wheyCount">0 g</b><div class="control"><button type="button" class="btn" id="addWhey5" data-action="whey-5">+5 g</button><button type="button" class="btn" id="addWhey10" data-action="whey-10">+10 g</button></div></div>
+  <div><label>Creatina consumida (g)</label><b id="creatineCount">0 g</b><div class="control"><button type="button" class="btn" id="addCreatine1" data-action="creatine-1">+1 g</button><button type="button" class="btn" id="addCreatine3" data-action="creatine-3">+3 g</button></div></div></div>
+  <div class="control"><button type="button" class="btn secondary" id="resetSupplementsBtn" data-action="supplements-reset">Zerar suplementos do dia</button></div>
   <p class="muted">No whey, registre os gramas de proteína informados no rótulo, não o peso do pó. A creatina é registrada em gramas do produto consumido. Use conforme orientação profissional.</p>
  </div>
 </section>
@@ -166,6 +166,28 @@ async function login(){authError.textContent="";if(!firebaseReady()){authSetup.c
 async function logout(){if(window.firebase&&firebase.apps.length)await firebase.auth().signOut();app.classList.add("hidden");authScreen.classList.remove("hidden");password.value=""}
 function initAuth(){if(!firebaseReady()){authSetup.classList.remove("hidden");return}try{if(!firebase.apps.length)firebase.initializeApp(window.FIT_FIREBASE_CONFIG);firebase.auth().onAuthStateChanged(u=>{if(u)showApp(u)})}catch(e){authSetup.classList.remove("hidden")}}
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+// Delegação de eventos: funciona mesmo se os elementos forem redesenhados.
+document.addEventListener("click", function(event) {
+ const button = event.target.closest("[data-action]");
+ if (!button) return;
+ switch (button.dataset.action) {
+  case "water-250": addWater(250); break;
+  case "water-500": addWater(500); break;
+  case "water-reset": resetWater(); break;
+  case "whey-5": addWhey(5); break;
+  case "whey-10": addWhey(10); break;
+  case "creatine-1": addCreatine(1); break;
+  case "creatine-3": addCreatine(3); break;
+  case "supplements-reset": resetSupplements(); break;
+ }
+});
+window.addWater = addWater;
+window.addWhey = addWhey;
+window.addCreatine = addCreatine;
+window.resetWater = resetWater;
+window.resetSupplements = resetSupplements;
+
 initAuth();
 </script>
 </body></html>
