@@ -110,7 +110,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script src="./firebase-config.js"></script>
 <script>
 const meals=[
@@ -286,9 +285,6 @@ async function deleteAccount(){
   status.textContent="Confirmando identidade...";
   const credential=firebase.auth.EmailAuthProvider.credential(user.email,password);
   await user.reauthenticateWithCredential(credential);
-  status.textContent="Enviando aviso de exclusão...";
-  const mailer=firebase.app().functions("southamerica-east1");
-  await mailer.httpsCallable("sendAccountDeletedEmail")({});
   status.textContent="Excluindo dados sincronizados...";
   const col=cloudDb.collection("users").doc(user.uid).collection("appData");
   const snap=await col.get();
@@ -309,7 +305,7 @@ async function deleteAccount(){
  }
 }
 async function logout(){if(cloudTimer)clearTimeout(cloudTimer);if(cloudUnsubscribe){cloudUnsubscribe();cloudUnsubscribe=null}cloudReady=false;if(window.firebase&&firebase.apps.length)await firebase.auth().signOut();app.classList.add("hidden");authScreen.classList.remove("hidden");password.value=""}
-function initAuth(){if(!firebaseReady()){authSetup.classList.remove("hidden");return}try{if(!firebase.apps.length)firebase.initializeApp(window.FIT_FIREBASE_CONFIG);cloudDb=firebase.firestore();firebase.auth().onAuthStateChanged(async u=>{if(u&&!u.emailVerified){authUser=null;authError.textContent="Verifique seu endereço de e-mail para acessar o Fit Assistant.";await firebase.auth().signOut();return}if(u){try{const mailer=firebase.app().functions("southamerica-east1");await mailer.httpsCallable("sendWelcomeEmail")({});}catch(mailError){console.warn("E-mail de boas-vindas não enviado:",mailError)}showApp(u)}else{authUser=null;cloudReady=false;if(cloudUnsubscribe){cloudUnsubscribe();cloudUnsubscribe=null}app.classList.add("hidden");authScreen.classList.remove("hidden")}})}catch(e){authSetup.classList.remove("hidden")}}
+function initAuth(){if(!firebaseReady()){authSetup.classList.remove("hidden");return}try{if(!firebase.apps.length)firebase.initializeApp(window.FIT_FIREBASE_CONFIG);cloudDb=firebase.firestore();firebase.auth().onAuthStateChanged(async u=>{if(u&&!u.emailVerified){authUser=null;authError.textContent="Verifique seu endereço de e-mail para acessar o Fit Assistant.";await firebase.auth().signOut();return}if(u){showApp(u)}else{authUser=null;cloudReady=false;if(cloudUnsubscribe){cloudUnsubscribe();cloudUnsubscribe=null}app.classList.add("hidden");authScreen.classList.remove("hidden")}})}catch(e){authSetup.classList.remove("hidden")}}
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 // Recarrega os registros persistidos sempre que o PWA volta ao primeiro plano.
 window.addEventListener("pageshow",()=>{if(authUser&& !app.classList.contains("hidden"))refreshDailyDisplays(true)});
