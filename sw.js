@@ -1,4 +1,4 @@
-const CACHE='fit-eduardo-v39';
+const CACHE='fit-eduardo-v40';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./fit-assistant-192.jpg','./firebase-config.js'];
 
 self.addEventListener('install',event=>{
